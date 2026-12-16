@@ -2,7 +2,7 @@
 
 **Turn the flood of AI-generated pull requests from a maintainer burden into free engineering power.**
 
-Many open-source maintainers call AI-generated PRs a curse. If you're one of them, you're looking at it from the wrong angle. The problem isn't the flood of PRs — it's the review process.
+Many open-source maintainers call AI-generated PRs a curse. If you're one of them, you might be looking at it from the wrong angle. The problem isn't the flood of PRs — it's the review process.
 
 Other engineers are spending *their* tokens to implement *your* `ROADMAP.md`. Use it to your advantage.
 
@@ -43,50 +43,9 @@ Modeled on dual-process cognition (**System 1** fast screening vs. **System 2** 
 * **System 1 (Layers 1–2 · 0 CI mins · 0 LLM tokens):** Enforces `ROADMAP.md` alignment, runs multi-language static anti-tamper checks (Go, Java/Kotlin, Python, JS/TS, Rust), scores PR template compliance and author hygiene (**10 pts**), and optionally runs a local Apple Silicon `laya-mlx` prompt-injection guardrail.
 * **System 2 (Layers 3–4 · 90 pts):** Reserved strictly for PRs that clear System 1 — SHA-pinned GitHub Actions CI followed by **4 parallel adversarial auditors** (Spec, Compat & Safety, Code Quality, Tests) and a feedback synthesizer combining Layer 1B + Layer 4 into a **100-point** verdict.
 
-```mermaid
-flowchart TD
-    PR(["Incoming Pull Request"]) --> Bot{"Bot, Exempt Label,<br/>or Maintainer?"}
-    Bot -- Yes --> Skip(["SKIP<br/>(or normal review if targeted)"])
-    Bot -- No --> L1A
+[![4-Layer Automated PR Review Architecture](docs/bnc-slide-01.png)](docs/bnc-architecture.pdf)
 
-    subgraph S1 ["System 1: Fast-Fail Gates (0 CI mins · 0 LLM tokens)"]
-        direction TB
-        L1A{"Layer 1A: Roadmap Policy<br/>Valid open ROADMAP.md item on base branch?"}
-        L1B{"Layer 1B: Static Anti-Tamper & Hygiene (10 pts)<br/>Protected paths · test weakening · exec/unsafe · regex<br/>Scores: Template (5) + Author (5)"}
-        L2{"Layer 2: laya-mlx Guardrail (Optional, Apple Silicon)<br/>0-generation jailbreak / injection / toxic / spam scan"}
-        L1A -- "Valid Open Item" --> L1B
-        L1B -- Clean --> L2
-    end
-
-    L1A -- "Off-roadmap / Invalid / Parked / Done" --> Rej1(["REJECT (0 / 100)<br/>Comment · Labels · Optional Close"])
-    L1B -- Hit --> Hold1(["SECURITY_HOLD / REJECT (0 / 100)"])
-    L2 -- "High-confidence Attack" --> Hold2(["SECURITY_HOLD (0 / 100)"])
-
-    L2 -- "Clean / Unavailable" --> L3{"Layer 3: SHA-Pinned GitHub Actions CI<br/>PASS · watch PENDING · approve ACTION_REQUIRED"}
-    L3 -- Fail --> RejCI(["REJECT (0 / 100)"])
-
-    subgraph L4 ["Layer 4: System 2 Parallel Adversarial Review (90 pts)"]
-        direction TB
-        FanOut(("Parallel<br/>Dispatch"))
-        A1["Spec Auditor<br/>(25 pts)"]
-        A2["Compat & Safety Breaker<br/>(25 pts)"]
-        A3["Code Quality Auditor<br/>(20 pts)"]
-        A4["Test Auditor<br/>(20 pts)"]
-        Synth["Feedback Synthesizer<br/>Deduplicates findings & combines 10 + 90 pts"]
-
-        FanOut --> A1
-        FanOut --> A2
-        FanOut --> A3
-        FanOut --> A4
-        A1 --> Synth
-        A2 --> Synth
-        A3 --> Synth
-        A4 --> Synth
-    end
-
-    L3 -- PASS --> FanOut
-    Synth --> Verdict(["Total Score (100 pts)<br/>MERGE_CANDIDATE ≥ 85 (0 blockers, CI PASS) · NEEDS_WORK 55–84 · REJECT &lt; 55"])
-```
+*[View full 5-slide walkthrough (PDF)](docs/bnc-architecture.pdf)*
 
 ---
 
