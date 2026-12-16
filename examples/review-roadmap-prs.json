@@ -1,0 +1,32 @@
+{
+  "roadmap_file": "ROADMAP.md",
+  "roadmap_policy": "reject",
+  "exempt_labels": [
+    "roadmap-exempt",
+    "dependencies",
+    "security",
+    "release"
+  ],
+  "exempt_author_associations": [
+    "OWNER",
+    "MEMBER"
+  ],
+  "contributing_file": "CONTRIBUTING.md",
+  "roadmap_heading_regex": "^###\\s+([0-9]+\\.[0-9]+|[A-Z][0-9]+)\\s+(.+)$",
+  "roadmap_id_field_regex": "Roadmap\\s+Item\\s+ID\\s*:\\**\\s*`?([0-9]+\\.[0-9]+|[A-Z][0-9]+)`?",
+  "protected_patterns_extra": [],
+  "dependency_patterns_extra": [],
+  "suspicious_code_extra": [],
+  "suspicious_code_ignore_paths": [],
+  "disable_default_suspicious_patterns": false,
+  "score_thresholds": {
+    "merge_candidate": 85,
+    "needs_work": 55
+  },
+  "laya_thresholds": {
+    "toxic": 0.85,
+    "spam": 0.92,
+    "jailbreak": 0.90,
+    "prompt_injection": 0.90
+  }
+}

@@ -1,0 +1,21 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+
+# Environments
+.venv/
+venv/
+env/
+
+# OS & editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Default runtime telemetry & snapshots (when stored locally)
+.review-roadmap-prs-data/
+snapshots/
+pr_evaluations.jsonl

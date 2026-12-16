@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Syntax check Python scripts and tests
+        run: |
+          python3 -B - <<'PY'
+          import ast
+          import pathlib
+
+          for path in sorted(pathlib.Path("scripts").glob("*.py")) + sorted(pathlib.Path("tests").glob("*.py")):
+              src = path.read_text(encoding="utf-8")
+              flags = ast.PyCF_ALLOW_TOP_LEVEL_AWAIT if path.name == "review_workflow.py" else 0
+              compile(src, str(path), "exec", flags=flags)
+          print("All syntax checks passed.")
+          PY
+
+      - name: Run unit tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 -m unittest discover -s tests -v
+
+      - name: CLI --help smoke checks
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          for script in \
+            scripts/collect_pr_signals.py \
+            scripts/approve_and_watch_ci.py \
+            scripts/post_pr_comment.py \
+            scripts/apply_pr_labels.py \
+            scripts/close_pr.py \
+            scripts/enforce_roadmap_policy.py
+          do
+            python3 "$script" --help >/dev/null
+          done
+          echo "All CLI --help smoke checks passed."
