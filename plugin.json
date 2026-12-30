@@ -1,0 +1,13 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "bnc",
+  "displayName": "bnc — Blessing, Not Curse",
+  "version": "1.0.0",
+  "description": "4-layer dual-process GitHub PR triage and adversarial review pipeline enforcing ROADMAP.md alignment, static anti-tamper gates, SHA-pinned CI, and 4 parallel scored auditors.",
+  "repository": "https://github.com/lukaszbudnik/bnc",
+  "suggestedPrompts": [
+    "Triage all open pull requests against ROADMAP.md in dry-run mode using bnc",
+    "Review PR #123 using bnc with roadmap_policy: reject in read-only mode",
+    "Audit PR #123 with bnc using roadmap_policy: reject, approve_ci: true, and post_comment: true"
+  ]
+}

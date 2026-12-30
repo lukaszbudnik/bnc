@@ -11,7 +11,7 @@
 | **TOCTOU CI Approver & Watcher** (`scripts/approve_and_watch_ci.py`) | Python 3.9+ stdlib + authenticated `gh` CLI | macOS, Linux, GitHub Actions |
 | **Commenter, Labeler & Closer** (`post_pr_comment.py`, `apply_pr_labels.py`, `close_pr.py`) | Python 3.9+ stdlib + authenticated `gh` CLI | macOS, Linux, GitHub Actions |
 | **Layer 2 System 1 Guardrail** (`scripts/laya_guard_helper.py`) | Optional `laya-mlx` (`aac6fef/laya-mlx`) | Apple Silicon macOS (degrades cleanly elsewhere) |
-| **Layer 4 Parallel System 2 Review** (`scripts/review_workflow.py`) | Antigravity `run_workflow` + `SKILL.md` (`bnc`) | Antigravity IDE / CLI |
+| **Layer 4 Parallel System 2 Review** (`scripts/review_workflow.py`) | Antigravity `run_workflow` + `bnc` plugin (`plugin.json` + `skills/bnc/SKILL.md`) | Antigravity App / IDE / CLI |
 
 ---
 
@@ -77,6 +77,8 @@ jobs:
 ---
 
 ## Local Terminal & Cron Usage
+
+All scripts stay at the repository root and run identically from a git checkout (`scripts/...`) or an `agy` plugin install (`~/.gemini/config/plugins/bnc/scripts/...`).
 
 ### Layer 1 & Layer 2 — Read-Only Signal Triage
 
