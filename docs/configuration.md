@@ -1,6 +1,6 @@
 # Configuration Reference
 
-`bnc` (Blessing, Not Curse) installs as the `bnc` Antigravity skill while keeping its repository config filename (`.review-roadmap-prs.json`), environment variables, and default telemetry path backward-compatible with `review-roadmap-prs`.
+`bnc` (Blessing, Not Curse) installs as the `bnc` Antigravity plugin (`agy plugin install https://github.com/lukaszbudnik/bnc.git`, bundling [`skills/bnc/SKILL.md`](../skills/bnc/SKILL.md)) while keeping root [`scripts/`](../scripts/), its repository config filename (`.review-roadmap-prs.json`), environment variables, `<!-- review-roadmap-prs:sha=... -->` comment markers, and default telemetry path (`~/.local/share/review-roadmap-prs`) backward-compatible with `review-roadmap-prs`.
 
 ## Repository Setup Files
 
@@ -34,7 +34,7 @@ Parameters accepted by [`scripts/review_workflow.py`](../scripts/review_workflow
 | `telemetry_dir` | `string` (path) | `$REVIEW_ROADMAP_PRS_DATA_DIR`, `$XDG_DATA_HOME/review-roadmap-prs`, or `~/.local/share/review-roadmap-prs` | Destination for `pr_evaluations.jsonl` and immutable PR `snapshots/` |
 | `config` | `string` (path) | Base-branch `.review-roadmap-prs.json` | Explicit JSON config file overriding repository defaults |
 | `minimum_required_effort` | `"low"` \| `"medium"` \| `"high"` \| `"xhigh"` \| `"none"` | `"high"` | Pre-flight guard preventing Layer 4 from running below the required reasoning effort (alias: `require_effort`) |
-| `scripts_dir` | `string` (path) | Auto-resolved | Explicit path to `scripts/` directory if running outside standard skill locations |
+| `scripts_dir` | `string` (path) | Auto-resolved | Explicit path to `scripts/` directory if running outside standard plugin or skill locations |
 
 ---
 
@@ -108,5 +108,5 @@ Loaded safely from `origin/<default_branch>:.review-roadmap-prs.json` via `git s
 | :--- | :--- | :--- |
 | `REVIEW_ROADMAP_PRS_DATA_DIR` | `$XDG_DATA_HOME/review-roadmap-prs` or `~/.local/share/review-roadmap-prs` | Storage directory for `pr_evaluations.jsonl` and `snapshots/` (overridden by `telemetry_dir` / `--telemetry-dir`) |
 | `LAYA_PYTHON` | Auto-discovered (`sys.executable`, `~/.pyenv`, `PATH`) | Python interpreter containing `laya_mlx` for Layer 2 Apple Silicon scanning |
-| `REVIEW_ROADMAP_PRS_SCRIPTS_DIR` | Auto-resolved from `__file__` | Override scripts directory inside workflow runners |
+| `REVIEW_ROADMAP_PRS_SCRIPTS_DIR` | Auto-resolved (`__file__`, `~/.gemini/config/plugins/bnc/scripts`, or legacy skill paths) | Override scripts directory inside workflow runners |
 | `GH_TOKEN` / `GITHUB_TOKEN` | `gh auth login` session | GitHub API authentication for `gh` CLI and REST fallback (used in CI / GitHub Actions) |

@@ -1,7 +1,7 @@
 # Antigravity run_workflow script for Dual-Process (System 1 + System 2) PR review & telemetry.
 # Usage:
 #   run_workflow(
-#       ScriptPath="/path/to/review-roadmap-prs/scripts/review_workflow.py",
+#       ScriptPath="~/.gemini/config/plugins/bnc/scripts/review_workflow.py",
 #       Args={"pr": 123, "approve_ci": False, "watch_ci": True, "post_comment": False},
 #       Description="Review, score, and log telemetry for roadmap PRs",
 #   )
@@ -21,7 +21,29 @@ wf_args = args if isinstance(args, dict) else {}
 target_cwd = wf_args.get("cwd") or os.getcwd() or (WORKSPACES[0] if WORKSPACES else ".")
 
 
-def _resolve_script_dir():
+def _plugin_has_bnc_manifest(plugin_dir):
+    for rel in ("plugin.json", ".antigravity-plugin/plugin.json", ".gemini-plugin/plugin.json"):
+        manifest_path = plugin_dir / rel
+        if not manifest_path.is_file():
+            continue
+        try:
+            raw = manifest_path.read_text(encoding="utf-8")
+            try:
+                data = json.loads(raw)
+            except json.JSONDecodeError:
+                cleaned = re.sub(r"/\*.*?\*/", "", raw, flags=re.DOTALL)
+                cleaned = re.sub(r"(?m)^\s*//.*$", "", cleaned)
+                cleaned = re.sub(r",(\s*[}\]])", r"\1", cleaned)
+                data = json.loads(cleaned)
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and data.get("name") == "bnc":
+            return True
+    return False
+
+
+def _resolve_script_dir(home_dir=None):
+    home = pathlib.Path(home_dir).expanduser() if home_dir else pathlib.Path.home()
     candidates = []
     if wf_args.get("scripts_dir"):
         candidates.append(pathlib.Path(str(wf_args["scripts_dir"])).expanduser())
@@ -35,12 +57,36 @@ def _resolve_script_dir():
         [
             pathlib.Path(target_cwd).resolve() / "scripts",
             pathlib.Path.cwd() / "scripts",
-            pathlib.Path.home() / ".gemini" / "config" / "skills" / "bnc" / "scripts",
-            pathlib.Path.home() / ".agents" / "skills" / "bnc" / "scripts",
-            pathlib.Path.home() / ".gemini" / "config" / "skills" / "review-roadmap-prs" / "scripts",
-            pathlib.Path.home() / ".agents" / "skills" / "review-roadmap-prs" / "scripts",
         ]
     )
+    for plugins_root in (
+        home / ".gemini" / "config" / "plugins",
+        pathlib.Path(target_cwd).resolve() / ".agents" / "plugins",
+    ):
+        candidates.append(plugins_root / "bnc" / "scripts")
+        if plugins_root.is_dir():
+            try:
+                entries = sorted(plugins_root.iterdir(), key=lambda p: p.name)
+            except OSError:
+                entries = []
+            for entry in entries:
+                if entry.name == "bnc" or not entry.is_dir():
+                    continue
+                if _plugin_has_bnc_manifest(entry):
+                    candidates.append(entry / "scripts")
+    for skill_dir in (
+        home / ".gemini" / "config" / "skills" / "bnc",
+        home / ".agents" / "skills" / "bnc",
+        home / ".gemini" / "config" / "skills" / "review-roadmap-prs",
+        home / ".agents" / "skills" / "review-roadmap-prs",
+    ):
+        candidates.append(skill_dir / "scripts")
+        try:
+            resolved_skill = skill_dir.resolve()
+            if (resolved_skill.parent.parent / "plugin.json").is_file():
+                candidates.append(resolved_skill.parent.parent / "scripts")
+        except OSError:
+            pass
     for cand_dir in candidates:
         if (cand_dir / "collect_pr_signals.py").is_file() and (cand_dir / "comment_renderer.py").is_file():
             return str(cand_dir.resolve())
