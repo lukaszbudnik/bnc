@@ -16,43 +16,27 @@ Other engineers are spending *their* tokens to implement *your* `ROADMAP.md`. Us
 
 ## Quick Start
 
-> **Two ways to run:** **Layers 1–3** run anywhere as zero-dependency Python 3.9+ CLIs (terminal, cron, or GitHub Actions) with **0 LLM tokens** — see [Standalone CLI & GitHub Actions](docs/standalone-cli.md). **Layer 4** parallel adversarial review uses Antigravity primitives and needs to be run as an Antigravity plugin below (support for other AI frameworks planned for the future - contributions most welcomed).
+**Prerequisites:** Python **3.9+**, authenticated [GitHub CLI (`gh`)](https://cli.github.com/), and [Antigravity](https://antigravity.google) (reasoning effort **High** or **Extra High**).
 
-**Prerequisites:** Python **3.9+**, authenticated [GitHub CLI (`gh`)](https://cli.github.com/), and Antigravity (reasoning effort set to **High** or **Extra High**) for Layer 4.
+**1. Install** (one command, no restart needed — open a new conversation):
 
-1. **Install `bnc` as an Antigravity plugin:**
-   ```bash
-   agy plugin install https://github.com/lukaszbudnik/bnc.git
-   agy plugin list --json
-   ```
-   New Antigravity App, IDE, and CLI conversations load enabled plugins automatically. Inside an already-running `agy` CLI session, run `/skills reload` to reload skills from disk immediately.
+```bash
+agy plugin install https://github.com/lukaszbudnik/bnc.git
+```
 
-   <details>
-   <summary>Manual clone / symlink install &amp; upgrading from legacy skill symlinks</summary>
+**2. Dry run** — safe and read-only (comments, labels, PR closing, and CI approvals are **off by default**). Run inside your target repo, or pass any full GitHub PR URL:
 
-   - **Manual plugin symlink:**
-     ```bash
-     git clone https://github.com/lukaszbudnik/bnc.git ~/projects/bnc
-     ln -s ~/projects/bnc ~/.gemini/config/plugins/bnc
-     ```
-   - **Standalone skill symlink** *(the skill path moved from repo root to `skills/bnc`)*:
-     ```bash
-     git clone https://github.com/lukaszbudnik/bnc.git ~/projects/bnc
-     ln -s ~/projects/bnc/skills/bnc ~/.gemini/config/skills/bnc
-     ```
-   - **Upgrading from a legacy root-level skill symlink (`~/.gemini/config/skills/bnc -> ~/projects/bnc`):**
-     ```bash
-     rm ~/.gemini/config/skills/bnc
-     agy plugin install https://github.com/lukaszbudnik/bnc.git
-     ```
+```text
+Review PR #123 using bnc with roadmap_policy: reject.
+```
 
-   </details>
+**3. Go live** — full audit with SHA-pinned CI approval, scorecard comment, and labels:
 
-2. **Run a safe, read-only dry run** (inside your target repo, or pass any full GitHub PR URL):
-   ```text
-   Review PR #123 using bnc with roadmap_policy: reject.
-   ```
-   *Comments, labels, PR closing, and fork CI approvals are **off by default**. When you're ready to go live, add `approve_ci: true, post_comment: true`.*
+```text
+Review PR #123 using bnc with audit_all: true, approve_ci: true, post_comment: true, roadmap_policy: reject, and telemetry_dir: ~/bnc/review-data.
+```
+
+*Layers 1–3 also run without Antigravity as zero-dependency Python CLIs (terminal, cron, GitHub Actions) — see [Standalone CLI & GitHub Actions](docs/standalone-cli.md). Prefer a manual install? See [Manual Install](docs/standalone-cli.md#manual-install).*
 
 Starter templates (`ROADMAP.md`, `.github/pull_request_template.md`, `.review-roadmap-prs.json`) are ready to copy from [`examples/`](examples/).
 

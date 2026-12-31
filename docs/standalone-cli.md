@@ -128,3 +128,18 @@ python3 -B scripts/approve_and_watch_ci.py --cwd /path/to/your/repo --pr 123
 ```
 
 Standalone write helpers [`scripts/post_pr_comment.py`](../scripts/post_pr_comment.py), [`scripts/apply_pr_labels.py`](../scripts/apply_pr_labels.py), and [`scripts/close_pr.py`](../scripts/close_pr.py) can also be run independently for manual snapshot publishing.
+
+---
+
+## Manual Install
+
+The recommended install is `agy plugin install https://github.com/lukaszbudnik/bnc.git` (verify with `agy plugin list --json`; inside a running `agy` session, `/skills reload` reloads skills from disk).
+
+```bash
+# Manual plugin symlink:
+git clone https://github.com/lukaszbudnik/bnc.git ~/projects/bnc
+ln -s ~/projects/bnc ~/.gemini/config/plugins/bnc
+
+# Or a standalone skill symlink (the skill path moved from the repo root to skills/bnc):
+ln -s ~/projects/bnc/skills/bnc ~/.gemini/config/skills/bnc
+```
