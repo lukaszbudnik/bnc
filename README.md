@@ -30,10 +30,10 @@ agy plugin install https://github.com/lukaszbudnik/bnc.git
 Review PR #123 using bnc with roadmap_policy: reject.
 ```
 
-**3. Go live** — full audit with SHA-pinned CI approval, scorecard comment, and labels:
+**3. bnc at its fullness** — full audit with SHA-pinned CI approval, scorecard comment, and labels, then **auto-merge** when the PR checks all the boxes (`MERGE_CANDIDATE`, green CI, no downgraded gates, branch protection satisfied):
 
 ```text
-Review PR #123 using bnc with audit_all: true, approve_ci: true, post_comment: true, roadmap_policy: reject, and telemetry_dir: ~/bnc/review-data.
+Review PR #123 using bnc with audit_all: true, approve_ci: true, post_comment: true, auto_merge: true, roadmap_policy: reject, and telemetry_dir: ~/bnc/review-data.
 ```
 
 *Layers 1–3 also run without Antigravity as zero-dependency Python CLIs (terminal, cron, GitHub Actions) — see [Standalone CLI & GitHub Actions](docs/standalone-cli.md). Prefer a manual install? See [Manual Install](docs/standalone-cli.md#manual-install).*
@@ -111,8 +111,9 @@ Common parameters passed to [`scripts/review_workflow.py`](scripts/review_workfl
 | `post_comment` | `false` | Post a SHA-pinned scorecard comment and apply verdict labels |
 | `audit_all` | `false` | Downgrade Layer 1 static / Layer 3 CI holds to advisories after manual inspection |
 | `allow_close` | `false` | Required safety opt-in to close PRs under `roadmap_policy: "reject-and-close"` |
+| `auto_merge` | `false` | Merge the PR when the verdict is `MERGE_CANDIDATE` (requires `post_comment: true`; see [Auto-Merge](docs/security-and-gates.md#auto-merge-opt-in)) |
 
-*See [Configuration Reference](docs/configuration.md) for all 15 workflow parameters, the `.review-roadmap-prs.json` schema, and environment variables.*
+*See [Configuration Reference](docs/configuration.md) for all 18 workflow parameters, the `.review-roadmap-prs.json` schema, and environment variables.*
 
 ---
 
@@ -123,7 +124,7 @@ Common parameters passed to [`scripts/review_workflow.py`](scripts/review_workfl
 | [Roadmap Policy & Escape Hatches](docs/roadmap-policy.md) | `skip` / `reject` / `reject-and-close` matrix, exempt labels, base-branch pinning, full rejection comment |
 | [Security Gates, Scoring & Auditability](docs/security-and-gates.md) | Multi-language static gates, 100-point rubric, `yosoy#131` walkthrough, TOCTOU SHA pinning, snapshots & telemetry |
 | [Standalone CLI & GitHub Actions](docs/standalone-cli.md) | Running Layers 1–3 outside Antigravity (terminal, cron, ready-to-use GitHub Actions YAML) & runtime matrix |
-| [Configuration Reference](docs/configuration.md) | Starter templates, all 15 workflow parameters, `.review-roadmap-prs.json` schema, environment variables |
+| [Configuration Reference](docs/configuration.md) | Starter templates, all 18 workflow parameters, `.review-roadmap-prs.json` schema, environment variables |
 
 ---
 

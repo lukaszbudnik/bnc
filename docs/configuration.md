@@ -14,7 +14,7 @@ Copy starter templates from [`examples/`](../examples/) into your target reposit
 
 ---
 
-## Workflow Parameters (All 15)
+## Workflow Parameters (All 18)
 
 Parameters accepted by [`scripts/review_workflow.py`](../scripts/review_workflow.py) via Antigravity chat prompts or `run_workflow` `Args`:
 
@@ -29,6 +29,9 @@ Parameters accepted by [`scripts/review_workflow.py`](../scripts/review_workflow
 | `apply_labels` | `true` \| `false` | Matches `post_comment` | Apply `ai-reviewed`, `ai-generated` (when detected), and verdict labels (`ai-review:*`) |
 | `audit_all` | `true` \| `false` | `false` | Downgrade `layer1_static` and `layer3_github_ci` hard gates to non-blocking `gate_advisories` and run Layer 4 (never bypasses `layer1_roadmap_policy` or `layer2_laya_mlx` prompt-injection holds) |
 | `allow_close` | `true` \| `false` | `false` | Required per-run safety opt-in to close off-roadmap PRs when `roadmap_policy: "reject-and-close"` |
+| `auto_merge` | `true` \| `false` | `false` | Merge the PR after a `MERGE_CANDIDATE` verdict. Requires `post_comment: true`; refused when gates were downgraded by `audit_all`, on exempt / `do-not-merge` / `hold` / `wip` labels, or unless branch protection is already satisfied ([details](security-and-gates.md#auto-merge-opt-in)) |
+| `merge_method` | `"merge"` \| `"squash"` \| `"rebase"` | Derived from repo settings | Override the merge method used by `auto_merge` (must be enabled in the repository) |
+| `delete_branch` | `true` \| `false` | Repo setting *delete head branches* | Override branch deletion after `auto_merge`. `true` deletes same-repo head branches; `false` cannot stop GitHub deleting when the repo setting is on |
 | `no_exempt_maintainers` | `true` \| `false` | `false` | Disable `exempt_author_associations` exemption from strict roadmap policy (useful when testing on maintainer PRs) |
 | `state` | `"open"` \| `"closed"` \| `"all"` | `"open"` | Filter PR state during batch scan or historical audits |
 | `telemetry_dir` | `string` (path) | `$REVIEW_ROADMAP_PRS_DATA_DIR`, `$XDG_DATA_HOME/review-roadmap-prs`, or `~/.local/share/review-roadmap-prs` | Destination for `pr_evaluations.jsonl` and immutable PR `snapshots/` |

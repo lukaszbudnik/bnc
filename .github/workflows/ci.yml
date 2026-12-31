@@ -54,6 +54,7 @@ jobs:
             scripts/post_pr_comment.py \
             scripts/apply_pr_labels.py \
             scripts/close_pr.py \
+            scripts/merge_pr.py \
             scripts/enforce_roadmap_policy.py
           do
             python3 "$script" --help >/dev/null
