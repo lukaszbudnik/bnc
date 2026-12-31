@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "bnc",
   "displayName": "bnc — Blessing, Not Curse",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "4-layer dual-process GitHub PR triage and adversarial review pipeline enforcing ROADMAP.md alignment, static anti-tamper gates, SHA-pinned CI, and 4 parallel scored auditors.",
   "repository": "https://github.com/lukaszbudnik/bnc",
   "suggestedPrompts": [

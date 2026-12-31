@@ -113,6 +113,7 @@ CI_APPROVER = os.path.join(SCRIPT_DIR, "approve_and_watch_ci.py")
 COMMENT_POSTER = os.path.join(SCRIPT_DIR, "post_pr_comment.py")
 LABEL_APPLIER = os.path.join(SCRIPT_DIR, "apply_pr_labels.py")
 PR_CLOSER = os.path.join(SCRIPT_DIR, "close_pr.py")
+PR_MERGER = os.path.join(SCRIPT_DIR, "merge_pr.py")
 
 SUB_REVIEW_SCHEMA = {
     "type": "object",
@@ -151,6 +152,13 @@ post_comment = bool(wf_args.get("post_comment", False))
 apply_labels = bool(wf_args.get("apply_labels", post_comment))
 audit_all = bool(wf_args.get("audit_all", False))
 allow_close = bool(wf_args.get("allow_close", False))
+auto_merge = bool(wf_args.get("auto_merge", False))
+merge_method_arg = (str(wf_args.get("merge_method") or "")).strip().lower() or None
+delete_branch_arg = wf_args.get("delete_branch")  # None = follow repository setting
+if auto_merge and not post_comment:
+    raise ValueError("auto_merge requires post_comment: true so every merge leaves an audit trail on the PR.")
+if merge_method_arg and merge_method_arg not in ("merge", "squash", "rebase"):
+    raise ValueError(f"Invalid merge_method='{merge_method_arg}'. Expected one of: merge, squash, rebase.")
 roadmap_policy_arg = wf_args.get("roadmap_policy")
 no_exempt_maintainers = bool(wf_args.get("no_exempt_maintainers", False))
 config_arg = wf_args.get("config")
@@ -511,6 +519,62 @@ def maybe_close_off_roadmap_pr(cand, comment_res):
     return {"status": "error", "reason": res.stderr.strip()}
 
 
+def auto_merge_block_reason(out, comment_res, enabled=True):
+    """Return None when a reviewed PR may be auto-merged, else a short human-readable refusal reason."""
+    if not enabled:
+        return "auto_merge not requested"
+    if out.get("decision") != "MERGE_CANDIDATE":
+        return f"decision is {out.get('decision')}, not MERGE_CANDIDATE"
+    if out.get("hard_gate_layer") not in (None, "none"):
+        return f"hard gate {out.get('hard_gate_layer')} is active"
+    if out.get("gate_advisories"):
+        return "gates were downgraded to advisories (audit_all); refusing to merge"
+    if out.get("blocking_issues"):
+        return "blocking issues present"
+    if out.get("ci") != "PASS":
+        return f"CI is {out.get('ci')}, not PASS"
+    if (comment_res or {}).get("status") not in ("posted", "skipped_duplicate_sha"):
+        return f"scorecard comment was not posted ({(comment_res or {}).get('status')})"
+    return None
+
+
+def maybe_auto_merge(cand, out):
+    if not auto_merge:
+        return {"status": "not_requested"}
+    reason = auto_merge_block_reason(out, out.get("comment_post_result"), enabled=True)
+    if reason:
+        return {"status": "skipped_not_eligible", "reason": reason}
+    cmd = [
+        "python3",
+        "-B",
+        PR_MERGER,
+        "--repo",
+        report["repo"],
+        "--pr",
+        str(cand["number"]),
+        "--expected-sha",
+        cand["head_sha_full"],
+        "--allow-merge",
+    ]
+    if merge_method_arg:
+        cmd.extend(["--merge-method", merge_method_arg])
+    if delete_branch_arg is not None:
+        cmd.extend(["--delete-branch", "true" if delete_branch_arg else "false"])
+    for lbl in cand.get("exempt_labels_configured") or []:
+        cmd.extend(["--exempt-label", lbl])
+    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if res.stdout.strip():
+        return json.loads(res.stdout)
+    return {"status": "error", "reason": res.stderr.strip()}
+
+
+def record_merge_result(cand, out):
+    snap_dir = cand.get("snapshot_dir")
+    if snap_dir and os.path.isdir(snap_dir):
+        with open(os.path.join(snap_dir, "review_result.json"), "w", encoding="utf-8") as sf:
+            json.dump({k: v for k, v in out.items() if k != "pr_comment_markdown"}, sf, indent=2)
+
+
 async def review_single_pr(cand):
     t_cand0 = time.perf_counter_ns()
     num = cand["number"]
@@ -839,6 +903,9 @@ async def review_single_pr(cand):
     comment_path = append_full_telemetry(cand, out, comment_md)
     out["comment_post_result"] = maybe_post_comment(cand, comment_md, comment_path)
     out["label_apply_result"] = maybe_apply_labels(cand, out["decision"])
+    out["merge_result"] = maybe_auto_merge(cand, out)
+    if auto_merge:
+        record_merge_result(cand, out)
     out["pr_comment_markdown"] = comment_md
     return out
 

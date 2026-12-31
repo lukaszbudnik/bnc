@@ -22,7 +22,8 @@ Read-only-by-default, instrumented Dual-Process maintainer pipeline for evaluati
    - **`PASS`**: skip approval & wait immediately.
    - **`PENDING`**: watch via [`../../scripts/approve_and_watch_ci.py`](../../scripts/approve_and_watch_ci.py) `--watch-only`.
    - **`ACTION_REQUIRED`** (first-time fork contributor): only approve when `approve_ci: true`, after Layer 1 + Layer 2 pass AND `live_pr.head.sha == audited_head_sha` immediately before `POST /actions/runs/{id}/approve`.
-4. **Opt-in write actions & safe PR closing:** Never merge or approve PRs for merge. Posting PR comments (`post_comment: true` / [`../../scripts/post_pr_comment.py`](../../scripts/post_pr_comment.py)), applying labels (`apply_labels` / [`../../scripts/apply_pr_labels.py`](../../scripts/apply_pr_labels.py)), and closing off-roadmap PRs (`allow_close: true` + `roadmap_policy: "reject-and-close"` / [`../../scripts/close_pr.py`](../../scripts/close_pr.py) `--allow-close`) are **explicit opt-ins** protected by SHA-pinned TOCTOU and exempt-label checks.
+4. **Opt-in write actions & safe PR closing:** Never approve PRs for merge (bnc never submits approving reviews or bypasses branch protection). Merging is allowed **only** when `auto_merge: true` is explicitly passed on that run (see below). Posting PR comments (`post_comment: true` / [`../../scripts/post_pr_comment.py`](../../scripts/post_pr_comment.py)), applying labels (`apply_labels` / [`../../scripts/apply_pr_labels.py`](../../scripts/apply_pr_labels.py)), and closing off-roadmap PRs (`allow_close: true` + `roadmap_policy: "reject-and-close"` / [`../../scripts/close_pr.py`](../../scripts/close_pr.py) `--allow-close`) and merging `MERGE_CANDIDATE` PRs (`auto_merge: true` / [`../../scripts/merge_pr.py`](../../scripts/merge_pr.py) `--allow-merge`) are **explicit opt-ins** protected by SHA-pinned TOCTOU and exempt-label checks.
+5. **Auto-merge guardrails (`auto_merge: true`):** requires `post_comment: true`. Merges only when the verdict is `MERGE_CANDIDATE` with 0 blockers, CI `PASS`, no active or downgraded gates (never when `audit_all` produced `gate_advisories`), no exempt / `do-not-merge` / `hold` / `wip` label, the live head SHA equals the audited SHA (also sent to the merge API), and GitHub reports `mergeable_state: clean` (branch protection already satisfied). The merge method is derived from repository settings (`merge` if allowed, else `squash`, else `rebase`) unless `merge_method` is passed; branch deletion follows the repository's *delete head branches* setting unless `delete_branch` is passed.
 
 ---
 
@@ -70,6 +71,7 @@ Resolve `<bnc-root>` as the real path two levels above this `SKILL.md` (`../../`
    - `Args`:
      - Dry-run cohort review: `{"approve_ci": false, "watch_ci": true, "post_comment": false, "minimum_required_effort": "high"}`
      - Live single-PR review with strict roadmap policy: `{"pr": 123, "roadmap_policy": "reject", "approve_ci": true, "watch_ci": true, "post_comment": true, "minimum_required_effort": "high"}`
+     - Fully automated review-and-merge (powerful, opt-in): `{"pr": 123, "roadmap_policy": "reject", "approve_ci": true, "post_comment": true, "auto_merge": true}`
 
 4. **Console Scorecard Output:**
    Present skipped/exempt PRs, a cohort summary table (`Roadmap ID`, `Code Quality /20`, `Total /100`, `Decision`, `CI Mode`), blocking `[P0]`/`[P1]` issues, and posted comment URLs or snapshot paths.

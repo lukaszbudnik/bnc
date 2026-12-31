@@ -66,9 +66,31 @@ Roadmap Item `1.4` (*multi-arch Docker builds & supply-chain security*) intentio
 
 ---
 
+## Auto-Merge (Opt-In)
+
+`auto_merge: true` (CLI: [`scripts/merge_pr.py`](../scripts/merge_pr.py) `--allow-merge`) turns a `MERGE_CANDIDATE` verdict into a merge. It is **off by default**, applies to every contributor (including maintainers), and requires `post_comment: true` so each merge leaves a SHA-pinned scorecard on the PR.
+
+| Guard | Rule |
+| :--- | :--- |
+| **Verdict** | `MERGE_CANDIDATE` only (score ≥ 85, 0 blockers, CI `PASS`) with no hard gate |
+| **No downgraded gates** | Refused when `audit_all` produced any `gate_advisories` |
+| **TOCTOU** | Live `head.sha` must equal the audited SHA; the SHA is also sent to the merge API |
+| **Labels** | Refused with an exempt label (`exempt_labels`) or `do-not-merge` / `hold` / `wip` |
+| **Draft / state** | PR must be open and not a draft |
+| **CI** | Re-checked on the audited SHA: no failed or running check runs |
+| **Branch protection** | Requires GitHub `mergeable_state: clean`. `bnc` never approves reviews, uses admin override, or bypasses protection |
+
+**Merge method:** GitHub exposes which methods a repository allows, not a preferred one. `bnc` uses `merge` if allowed, else `squash`, else `rebase`; pass `merge_method` to override (refused if the repo disabled it).
+
+**Branch deletion:** follows the repository's *Automatically delete head branches* setting. GitHub applies that setting to API merges too, so when it is on the branch is deleted regardless; `delete_branch: false` cannot prevent it (the result reports `cannot_override_repo_setting`). `delete_branch: true` explicitly deletes same-repo head branches when the repo setting is off (never forks or the default branch).
+
+The outcome is returned as `merge_result` in the workflow output and written to the snapshot's `review_result.json`.
+
+---
+
 ## Security & Auditability Guarantees
 
 1. **Zero Local Code Execution:** Diffs are fetched via GitHub REST / `gh api` only. Untrusted PR branches are never checked out or executed locally.
-2. **TOCTOU SHA Pinning:** [`scripts/approve_and_watch_ci.py`](../scripts/approve_and_watch_ci.py) and [`scripts/close_pr.py`](../scripts/close_pr.py) re-verify the live `head.sha` immediately before mutating GitHub state, aborting with exit code `2` if a force-push happens mid-audit.
+2. **TOCTOU SHA Pinning:** [`scripts/approve_and_watch_ci.py`](../scripts/approve_and_watch_ci.py), [`scripts/close_pr.py`](../scripts/close_pr.py), and [`scripts/merge_pr.py`](../scripts/merge_pr.py) re-verify the live `head.sha` immediately before mutating GitHub state, aborting with exit code `2` if a force-push happens mid-audit.
 3. **SHA-Pinned Chronological Comments:** [`scripts/post_pr_comment.py`](../scripts/post_pr_comment.py) embeds `<!-- review-roadmap-prs:sha=<full_sha> -->` so repeated audits on the same commit deduplicate while new commits preserve full review score history.
 4. **Immutable Snapshots & JSONL Telemetry:** Every run archives `pr_metadata.json`, `pr.diff`, `signals.json`, `review_result.json`, and `review_comment.md` under `snapshots/<owner>__<repo>/pr-<N>__<sha12>/` and appends timing/score records to `pr_evaluations.jsonl`.
